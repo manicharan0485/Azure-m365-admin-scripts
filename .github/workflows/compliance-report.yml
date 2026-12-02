@@ -1,0 +1,42 @@
+name: M365 compliance report
+
+on:
+  schedule:
+    - cron: "0 6 * * 1-5"   # weekdays 06:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    # The report lists users, devices and sign-in failures. Only run it in a private repository,
+    # because artifacts on a public repository can be downloaded by anyone.
+    if: github.event.repository.private == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: python/requirements.txt
+
+      - run: pip install -r python/requirements.txt
+
+      - name: Generate report
+        env:
+          M365_CLIENT_SECRET: ${{ secrets.M365_CLIENT_SECRET }}
+        run: |
+          python python/reporting/m365_compliance_report.py \
+            --tenant "${{ secrets.M365_TENANT_ID }}" \
+            --client "${{ secrets.M365_CLIENT_ID }}" \
+            --output ./reports
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m365-compliance-report
+          path: reports/*.html
+          retention-days: 14

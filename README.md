@@ -114,7 +114,7 @@ Connect-SPOService -Url "https://yourtenant-admin.sharepoint.com"
 
 ## 🧪 Testing
 
-All scripts support `-WhatIf` and `-Verbose` flags:
+Every script that **changes** tenant state supports `-WhatIf` and `-Verbose`. The reporting scripts (MFA, Intune, licensing, Python report) are read-only and have no `-WhatIf`.
 
 ```powershell
 .\Bulk-UserProvisioning.ps1 -CsvPath ".\sample_users.csv" -WhatIf -Verbose

@@ -53,12 +53,14 @@ Use your **Global Admin** or role-specific admin account.
 6. Note: Tenant ID, Client ID, Client Secret
 
 ```bash
+export M365_CLIENT_SECRET="your-client-secret"   # keep it out of shell history
 python python/reporting/m365_compliance_report.py \
   --tenant "your-tenant-id" \
   --client "your-client-id" \
-  --secret "your-client-secret" \
   --output ./reports
 ```
+
+To run it on a schedule, see `.github/workflows/compliance-report.yml`. It stores the same values as repository secrets (`M365_TENANT_ID`, `M365_CLIENT_ID`, `M365_CLIENT_SECRET`). The workflow only runs when the repository is **private**, because the report lists users and devices.
 
 ---
 
