@@ -24,8 +24,9 @@ Auth:
       - DeviceManagementManagedDevices.Read.All
 
 Usage:
-    python m365_compliance_report.py --tenant <TENANT_ID> --client <CLIENT_ID> --secret <CLIENT_SECRET>
-    python m365_compliance_report.py --tenant <TENANT_ID> --client <CLIENT_ID> --secret <CLIENT_SECRET> --output ./reports
+    export M365_CLIENT_SECRET="<CLIENT_SECRET>"   # never pass the secret as a command-line argument
+    python m365_compliance_report.py --tenant <TENANT_ID> --client <CLIENT_ID>
+    python m365_compliance_report.py --tenant <TENANT_ID> --client <CLIENT_ID> --output ./reports
 
 Author:  Manicharan Ravi
 Version: 1.0.0
@@ -238,16 +239,20 @@ def main():
     parser = argparse.ArgumentParser(description="M365 Compliance Report Generator")
     parser.add_argument("--tenant", required=True, help="Entra ID Tenant ID")
     parser.add_argument("--client", required=True, help="App Registration Client ID")
-    parser.add_argument("--secret", required=True, help="Client Secret")
     parser.add_argument("--output", default=".", help="Output directory")
     parser.add_argument("--hours", type=int, default=24, help="Hours back for sign-in failures")
     args = parser.parse_args()
+
+    # The secret comes from the environment so it never lands in shell history or process listings.
+    secret = os.environ.get("M365_CLIENT_SECRET")
+    if not secret:
+        sys.exit("Error: set the M365_CLIENT_SECRET environment variable first.")
 
     output_path = Path(args.output)
     output_path.mkdir(parents=True, exist_ok=True)
 
     print("🔑 Authenticating...")
-    token = get_token(args.tenant, args.client, args.secret)
+    token = get_token(args.tenant, args.client, secret)
     print("✅ Token acquired.")
 
     print("📊 Collecting data...")
